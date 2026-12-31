@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Al-Sīrah al-Nabawiyyah — Interactive Seerah Study Course</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            parchment: '#FAF8F4',
+            sand: '#F2EDE2',
+            emeraldDeep: '#0E4D3A',
+            emeraldMid: '#15664E',
+            emeraldSoft: '#E6F0EC',
+            goldAccent: '#B88A44',
+            goldSoft: '#F6EEDB',
+            ink: '#1E2925',
+            muted: '#5A6762'
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['Amiri', 'Georgia', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: #FAF8F4;
+      color: #1E2925;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .font-serif-title {
+      font-family: 'Amiri', Georgia, serif;
+    }
+    .gold-rule {
+      background: linear-gradient(90deg, transparent, #B88A44, transparent);
+      height: 1px;
+    }
+    .hero-bg {
+      background:
+        radial-gradient(circle at 80% 25%, rgba(184, 138, 68, 0.38), transparent 45%),
+        radial-gradient(circle at 18% 80%, rgba(21, 102, 78, 0.65), transparent 52%),
+        linear-gradient(135deg, #092C21 0%, #0E4D3A 55%, #8A6326 100%);
+    }
+    .perspective {
+      perspective: 1200px;
+    }
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      min-height: 290px;
+      transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #F2EDE2; }
+    ::-webkit-scrollbar-thumb { background: #C8BBA1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #B88A44; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-parchment text-ink antialiased">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 bg-parchment/95 backdrop-blur border-b border-[#E5DEC9]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <button id="brandBtn" class="flex items-center gap-3 text-left group shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-emeraldDeep text-goldSoft flex items-center justify-center shadow-sm group-hover:bg-emeraldMid transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3L14.5 9.5L21 12L14.5 14.5L12 21L9.5 14.5L3 12L9.5 9.5L12 3Z"/>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="font-serif-title text-lg font-bold text-emeraldDeep tracking-tight">Al-Sīrah</div>
+          <div class="text-[11px] uppercase tracking-wider text-muted font-medium hidden sm:block">Study Course</div>
+        </div>
+      </button>
+
+      <nav class="hidden md:flex items-center gap-1 bg-sand/80 p-1 rounded-xl border border-[#E5DEC9]" aria-label="Main navigation">
+        <button data-nav="home" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition">Course</button>
+        <button data-nav="timeline" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition">Timeline</button>
+        <button data-nav="quiz" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition">Quiz</button>
+        <button data-nav="flashcards" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition">Flashcards</button>
+        <button data-nav="notes" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition">My Notes</button>
+      </nav>
+
+      <div class="flex items-center gap-3 shrink-0">
+        <div class="hidden sm:flex items-center gap-2 text-xs font-medium text-emeraldDeep bg-emeraldSoft px-3 py-1.5 rounded-full border border-[#CDE0D8]">
+          <span id="headerProgressText">0 / 14 Lessons</span>
+          <span class="w-12 h-1.5 bg-white rounded-full overflow-hidden">
+            <span id="headerProgressBar" class="block h-full bg-emeraldDeep transition-all duration-300" style="width:0%"></span>
+          </span>
+        </div>
+        <button id="mobileMenuBtn" class="md:hidden p-2 rounded-lg border border-[#E5DEC9] bg-white text-emeraldDeep" aria-label="Toggle navigation menu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobileNav" class="hidden md:hidden border-t border-[#E5DEC9] bg-parchment px-4 py-2 space-y-1">
+      <button data-nav="home" class="mobile-nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium">Course Overview</button>
+      <button data-nav="timeline" class="mobile-nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium">Timeline</button>
+      <button data-nav="quiz" class="mobile-nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium">Practice Quiz</button>
+      <button data-nav="flashcards" class="mobile-nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium">Flashcards</button>
+      <button data-nav="notes" class="mobile-nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium">My Notes & Bookmarks</button>
+    </div>
+  </header>
+
+  <main id="appMain" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8"></main>
+
+  <footer class="border-t border-[#E5DEC9] bg-sand/50 mt-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted">
+      <div>Al-Sīrah al-Nabawiyyah — Structured Study Course (c. 570–632 CE)</div>
+      <div>Dates marked <span class="font-medium text-ink">c.</span> reflect traditional scholarly estimates across early Seerah sources.</div>
+    </div>
+  </footer>
+
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-xs px-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-[#E5DEC9]">
+      <h3 class="font-serif-title text-xl font-bold text-emeraldDeep mb-2">Reset Course Progress?</h3>
+      <p class="text-sm text-muted mb-5">This will clear your completed lessons, quiz scores, mastered flashcards, bookmarks, and saved personal notes in this browser.</p>
+      <div class="flex items-center justify-end gap-2.5">
+        <button id="cancelResetBtn" class="px-4 py-2 rounded-xl text-sm font-medium text-ink bg-sand hover:bg-[#E7E0D1] transition">Cancel</button>
+        <button id="confirmResetBtn" class="px-4 py-2 rounded-xl text-sm font-medium text-white bg-red-700 hover:bg-red-800 transition">Reset All</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="pointer-events-none fixed bottom-5 right-5 z-50 opacity-0 translate-y-2 transition-all duration-200 bg-emeraldDeep text-white text-sm px-4 py-2.5 rounded-xl shadow-lg border border-goldAccent/40"></div>
+
+  <script>
+    const MODULES = [
+      { id: 'm1', number: 1, title: 'Before Prophethood', period: 'c. 570–610 CE', subtitle: 'Lineage, early character, and the forty years of preparation in Makkah.', color: 'emerald' },
+      { id: 'm2', number: 2, title: 'The Makkan Period', period: '610–622 CE (13 BH–1 AH)', subtitle: 'Revelation at Ḥirā’, steadfastness under trial, and the pledges of ‘Aqabah.', color: 'gold' },
+      { id: 'm3', number: 3, title: 'The Madinan Foundation', period: '622–627 CE (1–5 AH)', subtitle: 'The Hijrah, building a unified society, and early defense of the community.', color: 'emerald' },
+      { id: 'm4', number: 4, title: 'Diplomacy, Victory & Farewell', period: '628–632 CE (6–11 AH)', subtitle: 'Treaty of Ḥudaybiyyah, Conquest of Makkah, and the Farewell Sermon.', color: 'gold' }
+    ];
+
+    const LESSONS = [
+      {
+        id: 'l1', moduleId: 'm1', title: 'Arabia & the Year of the Elephant', date: 'c. 570–571 CE (53 BH)', hijriShort: '53 BH', location: 'Makkah', age: 'Birth', readTime: '4 min read',
+        sources: ['Surah al-Fīl (105)', 'Traditional Seerah Chronology'],
+        summary: 'The historical setting of pre-Islamic Makkah and the birth of Prophet Muhammad ﷺ into Banū Hāshim.',
+        body: [
+          'Prophet Muhammad ﷺ was born in Makkah into Banū Hāshim, a noble clan of the tribe of Quraysh, during the year known in Arabian memory as ‘Ām al-Fīl—the Year of the Elephant (c. 570–571 CE). That same year witnessed Abraha’s failed expedition from Yemen against the Ka‘bah, an event later commemorated in Surah al-Fīl.',
+          'Early Seerah sources commonly place his blessed birth on a Monday in the month of Rabī‘ al-Awwal, with 12 Rabī‘ al-Awwal widely cited (and 9 Rabī‘ al-Awwal also reported by scholars). Because converting the Year of the Elephant into a single Gregorian day is debated, historians note the date as c. 570–571 CE.',
+          'He entered the world as an orphan: his father, ‘Abdullāh ibn ‘Abd al-Muṭṭalib, passed away before his birth while on a trading journey. This early vulnerability shaped a lifelong tenderness toward orphans, widows, and the marginalized.'
+        ],
+        takeaways: [
+          'The Seerah is anchored in both sacred history and real social geography—Makkah was a vital hub of trade, pilgrimage, and poetry.',
+          'Experiencing orphanhood from birth gave the Prophet ﷺ firsthand empathy for those without family protection.'
+        ],
+        reflection: 'How does knowing that the Prophet ﷺ began life without wealth, political power, or a living father shape how you view success and resilience?',
+        quickCheck: {
+          question: 'Which clan of Quraysh was Prophet Muhammad ﷺ born into?',
+          options: ['Banū Hāshim', 'Banū Umayyah', 'Banū Makhzūm', 'Banū Asad'],
+          correct: 0,
+          explanation: 'He was born into Banū Hāshim, a respected clan of Quraysh entrusted with key custodial roles around the Ka‘bah.'
+        }
+      },
+      {
+        id: 'l2', moduleId: 'm1', title: 'Childhood, Orphanhood & Youth (Al-Amīn)', date: 'c. 576–590 CE', hijriShort: '47–33 BH', location: 'Makkah & Syria Route', age: '6–20 years', readTime: '5 min read',
+        sources: ['Early Seerah Tradition'],
+        summary: 'From desert nursing with Ḥalīmah to earning the universal title of Al-Amīn—the Trustworthy.',
+        body: [
+          'Following the custom of Makkan families, the young Muhammad ﷺ spent early childhood in the open desert with his wet nurse Ḥalīmah al-Sa‘diyyah, gaining fluency in Arabic and robust health. At age six (c. 576 CE), his mother Āminah bint Wahb passed away at al-Abwā’ during a return journey from Yathrib.',
+          'His devoted grandfather ‘Abd al-Muṭṭalib cared for him for two years until his own death, after which guardianship passed to his uncle Abū Ṭālib when Muhammad ﷺ was eight. Around age twelve, he accompanied Abū Ṭālib on his first trade caravan journey toward Syria.',
+          'Throughout his youth he worked humbly—first shepherding sheep in the hills around Makkah, then serving as an honest merchant. By his twenties, his integrity was so unmistakable that even people who would later oppose his message called him al-Amīn (the Trustworthy) and left their valuables in his safekeeping.'
+        ],
+        takeaways: [
+          'Trustworthiness in ordinary work preceded prophethood by decades.',
+          'Early hardship did not make him bitter; it forged patience, responsibility, and self-reliance.'
+        ],
+        reflection: 'Before any public mission, the Prophet ﷺ earned trust in everyday trade and relationships. What reputation are you building through your daily habits?',
+        quickCheck: {
+          question: 'What title did the people of Makkah give the Prophet ﷺ for his honesty before revelation?',
+          options: ['Al-Fārūq', 'Al-Amīn', 'Al-Ṣiddīq', 'Al-Sayf'],
+          correct: 1,
+          explanation: 'Quraysh knew him as al-Amīn—the Trustworthy—because of his unmatched reliability in trade and safekeeping.'
+        }
+      },
+      {
+        id: 'l3', moduleId: 'm1', title: 'Marriage to Khadījah & Rebuilding the Ka‘bah', date: 'c. 595–605 CE', hijriShort: '28–18 BH', location: 'Makkah', age: '25–35 years', readTime: '5 min read',
+        sources: ['Early Seerah Tradition'],
+        summary: 'A partnership of twenty-five years and a moment of wise arbitration over the Black Stone.',
+        body: [
+          'Impressed by his integrity while managing her trade caravan to Syria, Khadījah bint Khuwaylid—a respected and wealthy businesswoman of Makkah—proposed marriage. At age twenty-five he married Khadījah, who was forty (c. 595 CE). They shared twenty-five devoted years together, and he took no other wife during her lifetime.',
+          'Ten years later, at age thirty-five (c. 605 CE), a flash flood damaged the Ka‘bah and the clans of Quraysh rebuilt it together. When the work reached the placement of the Black Stone (al-Ḥajar al-Aswad), a fierce dispute erupted over which clan deserved the honor—nearly sparking bloodshed.',
+          'The elders agreed to accept the judgment of the next man to enter the sanctuary. When Muhammad ﷺ walked in, they rejoiced: “It is al-Amīn!” He spread a cloak on the ground, placed the stone in its center, and invited representatives of the clans to lift the edges together—then set the stone in place with his own hands.'
+        ],
+        takeaways: [
+          'Marriage to Khadījah modeled mutual respect, loyalty, and partnership.',
+          'Wise leadership turns zero-sum rivalry into shared dignity and collective ownership.'
+        ],
+        reflection: 'Where in your family, workplace, or community could a “cloak solution” bring competing voices together?',
+        quickCheck: {
+          question: 'How did the Prophet ﷺ resolve the dispute over placing the Black Stone?',
+          options: [
+            'He drew lots among the clan elders',
+            'He gave the honor to the oldest tribe',
+            'He placed it on a cloak so clan leaders lifted it together',
+            'He postponed placing it for a year'
+          ],
+          correct: 2,
+          explanation: 'By having representatives lift the edges of a cloak together, every clan shared in the honor and conflict was averted.'
+        }
+      },
+      {
+        id: 'l4', moduleId: 'm2', title: 'First Revelation in the Cave of Ḥirā’', date: 'Ramadan 13 BH / 610 CE', hijriShort: '13 BH', location: 'Cave of Ḥirā’, Jabal al-Nūr', age: '~40 years', readTime: '5 min read',
+        sources: ['Surah al-‘Alaq (96:1–5)', 'Sahih al-Bukhari'],
+        summary: 'The descent of Jibrīl with the first verses of Surah al-‘Alaq and Khadījah’s steadfast reassurance.',
+        body: [
+          'As he approached forty, the Prophet ﷺ increasingly withdrew to the Cave of Ḥirā’ overlooking Makkah for solitude, contemplation, and worship. In Ramadan of 610 CE (13 BH), after a period of true dreams, the angel Jibrīl appeared to him and commanded: “Iqra’!” (“Read!”).',
+          'The first five verses of Surah al-‘Alaq (96:1–5) were revealed, anchoring the new faith in knowledge, reading, and awareness of the Creator. Overwhelmed and trembling, the Prophet ﷺ hurried home to Khadījah, who wrapped him in a cloak and reassured him immediately by recalling his kindness, truthfulness, and care for guests and the needy.',
+          'Khadījah then brought him to her learned cousin Waraqa ibn Nawfal, who recognized the experience as the same divine visitation that had come to earlier prophets—and gently foretold that his own people would one day drive him out.'
+        ],
+        takeaways: [
+          'The very first command of the Qur’an addressed learning, reflection, and reading.',
+          'Character is a source of spiritual steadiness—Khadījah reassured him using the concrete good he consistently practiced.'
+        ],
+        reflection: 'When you face uncertainty or heavy responsibility, who are the steadying voices around you, and how can you be that voice for someone else?',
+        quickCheck: {
+          question: 'Which Surah contains the very first revealed verses in the Cave of Ḥirā’?',
+          options: ['Surah al-Fātiḥah', 'Surah al-‘Alaq (96:1–5)', 'Surah al-Muddaththir', 'Surah al-Hijr'],
+          correct: 1,
+          explanation: 'The first revelation opened with the first five verses of Surah al-‘Alaq (96:1–5): “Read in the name of your Lord who created.”'
+        }
+      },
+      {
+        id: 'l5', moduleId: 'm2', title: 'Private & Public Call (Dār al-Arqam)', date: '610–613 CE (13–10 BH)', hijriShort: '13–10 BH', location: 'Makkah (Dār al-Arqam)', age: '40–43 years', readTime: '5 min read',
+        sources: ['Surah al-Hijr (15:94)', 'Early Seerah Sources'],
+        summary: 'Careful early cultivation of ~40 believers before proclaiming the message openly.',
+        body: [
+          'In the earliest years, the Prophet ﷺ invited people to Islam privately, one by one. He gathered and educated this core community—around forty men and women drawn from across Makkan society, both noble and humble—in the discreet house of al-Arqam ibn Abī al-Arqam near Mount Ṣafā.',
+          'During this cultivation phase, believers learned the Qur’an, prayer, and spiritual resilience before facing open confrontation. In the fourth year of prophethood (c. 613 CE), Surah al-Hijr (15:94) commanded him to proclaim the message openly.',
+          'Standing on Mount Ṣafā, he reminded Quraysh that they had always known him to speak the truth, then called them to worship God alone. Opposition swiftly sharpened as elites feared the loss of social hierarchy and shrine-centered prestige.'
+        ],
+        takeaways: [
+          'Strong foundations require quiet cultivation before public expansion.',
+          'The earliest believers crossed class lines, uniting wealthy merchants, youth, women, and enslaved persons.'
+        ],
+        reflection: 'Why is quiet personal formation often necessary before taking on visible public challenges?',
+        quickCheck: {
+          question: 'Where did the Prophet ﷺ privately teach the early core group of believers in Makkah?',
+          options: ['Masjid Qubā’', 'Dār al-Arqam', 'Dār al-Nadwah', 'Bayt al-Ḥikmah'],
+          correct: 1,
+          explanation: 'Dār al-Arqam served as the quiet educational center where early Muslims learned the Qur’an and prayed safely.'
+        }
+      },
+      {
+        id: 'l6', moduleId: 'm2', title: 'Trials, Abyssinia & the Year of Sorrow', date: '615–619 CE (8–3 BH)', hijriShort: '8–3 BH', location: 'Makkah & Abyssinia', age: '45–49 years', readTime: '5 min read',
+        sources: ['Early Seerah Tradition'],
+        summary: 'Persecution, seeking refuge under a just king, boycott, and the loss of Abū Ṭālib and Khadījah.',
+        body: [
+          'As persecution escalated in Makkah—especially against vulnerable converts—the Prophet ﷺ advised a group of companions in the fifth year of prophethood (c. 615 CE) to migrate across the Red Sea to Abyssinia (modern Ethiopia/Eritrea region), ruled by a Christian king known for justice. That first migration consisted of eleven men and four women, later joined by more believers.',
+          'Back in Makkah, the boycott and social isolation of Banū Hāshim lasted roughly three years (c. 616–619 CE), causing severe hunger and hardship. Despite this pressure, key figures including Ḥamzah and ‘Umar ibn al-Khaṭṭāb embraced Islam, strengthening the community’s resolve.',
+          'In the tenth year of prophethood (c. 619 CE), the Prophet ﷺ lost his two closest protectors in rapid succession: his uncle Abū Ṭālib, and shortly afterward his beloved wife Khadījah. That period became known as ‘Ām al-Ḥuzn—the Year of Sorrow.'
+        ],
+        takeaways: [
+          'Justice transcends religious labels—the Prophet ﷺ trusted a righteous Christian ruler to protect persecuted Muslims.',
+          'Enduring grief honestly, even as a person of deep faith, is entirely human.'
+        ],
+        reflection: 'The Prophet ﷺ sought safety for his companions before easing his own burden. How does empathy guide responsible leadership during hardship?',
+        quickCheck: {
+          question: 'Which two beloved protectors passed away in the Year of Sorrow (‘Ām al-Ḥuzn)?',
+          options: [
+            '‘Abd al-Muṭṭalib and Āminah',
+            'Abū Ṭālib and Khadījah',
+            'Ḥamzah and ‘Alī',
+            'Abū Bakr and ‘Umar'
+          ],
+          correct: 1,
+          explanation: 'In the 10th year of prophethood (c. 619 CE), both his uncle Abū Ṭālib and wife Khadījah passed away within a short span.'
+        }
+      },
+      {
+        id: 'l7', moduleId: 'm2', title: 'The Pledges of ‘Aqabah', date: '621–622 CE (2–1 BH)', hijriShort: '2–1 BH', location: 'Mina / ‘Aqabah (outside Makkah)', age: '51–52 years', readTime: '4 min read',
+        sources: ['Early Seerah Chronology'],
+        summary: 'Hope emerges from Yathrib as believers pledge allegiance and invite the Prophet ﷺ to their city.',
+        body: [
+          'After years of seeking protection among tribes visiting Makkah during the pilgrimage season, a breakthrough came from the people of Yathrib (later Madinah). Following the First Pledge of ‘Aqabah (c. 621 CE), the Prophet ﷺ sent the young teacher Muṣ‘ab ibn ‘Umayr to Yathrib to teach the Qur’an and lead prayer.',
+          'Within a single year, Islam entered nearly every household in Yathrib. Then, during Dhū al-Ḥijjah of the thirteenth year of prophethood (622 CE / 1 BH), seventy-three men and two women from Yathrib gathered secretly at ‘Aqabah by night.',
+          'In this Second Pledge of ‘Aqabah, they promised to protect the Prophet ﷺ as they would their own families—opening the door for the historic migration that would transform a persecuted community into a thriving society.'
+        ],
+        takeaways: [
+          'Patient teaching (exemplified by Muṣ‘ab ibn ‘Umayr) can reshape an entire city peacefully.',
+          'Strategic renewal sometimes arrives from unexpected places after repeated doors close.'
+        ],
+        reflection: 'Muṣ‘ab ibn ‘Umayr left behind comfort in Makkah to serve patiently as a teacher. What role does quiet mentorship play in lasting change?',
+        quickCheck: {
+          question: 'Whom did the Prophet ﷺ send to Yathrib after the First Pledge of ‘Aqabah to teach the Qur’an?',
+          options: ['Muṣ‘ab ibn ‘Umayr', 'Bilāl ibn Rabāḥ', 'Salmān al-Fārisī', 'Khālid ibn al-Walīd'],
+          correct: 0,
+          explanation: 'Muṣ‘ab ibn ‘Umayr taught the Qur’an and led prayer in Yathrib, preparing the city to welcome the Prophet ﷺ.'
+        }
+      },
+      {
+        id: 'l8', moduleId: 'm3', title: 'The Hijrah & Arrival in Madinah', date: 'Rabī‘ al-Awwal 1 AH / 622 CE', hijriShort: '1 AH', location: 'Cave of Thawr → Qubā’ → Madinah', age: '52–53 years', readTime: '5 min read',
+        sources: ['Early Seerah Chronology', 'Qur’an 9:40'],
+        summary: 'A careful journey of trust and planning that inaugurated the Islamic Hijri calendar.',
+        body: [
+          'When Quraysh plotted to assassinate the Prophet ﷺ, ‘Alī ibn Abī Ṭālib bravely slept in his bed while the Prophet ﷺ slipped away to join Abū Bakr. Together, they hid for three nights in the Cave of Thawr south of Makkah while searchers combed the mountains, aided by careful logistics and family members bringing food and news.',
+          'Traveling north along an uncommon coastal route, they reached Qubā’ on the outskirts of Yathrib, establishing the first mosque in Islam, and entered Madinah in Rabī‘ al-Awwal 1 AH (622 CE). Years later, Caliph ‘Umar designated the Hijrah as Year 1 of the Islamic calendar.',
+          'The migration was far more than a physical relocation—it marked the transition from enduring persecution to building a just, sovereign community.'
+        ],
+        takeaways: [
+          'True reliance on God (tawakkul) works hand in hand with meticulous planning, secrecy, and smart routing.',
+          'The Islamic calendar begins not with a birth or a victory in battle, but with a sacrifice of home for faith and dignity.'
+        ],
+        reflection: 'How do you balance careful practical planning with inner trust when taking a major leap in life?',
+        quickCheck: {
+          question: 'Who accompanied the Prophet ﷺ inside the Cave of Thawr during the Hijrah?',
+          options: ['‘Umar ibn al-Khaṭṭāb', 'Abū Bakr al-Ṣiddīq', '‘Uthmān ibn ‘Affān', 'Sa‘d ibn Mu‘ādh'],
+          correct: 1,
+          explanation: 'Abū Bakr accompanied the Prophet ﷺ throughout the Hijrah, including three nights of refuge in the Cave of Thawr.'
+        }
+      },
+      {
+        id: 'l9', moduleId: 'm3', title: 'Building the Society of Madinah', date: '1 AH / 622–623 CE', hijriShort: '1 AH', location: 'Masjid al-Nabawī, Madinah', age: '53 years', readTime: '5 min read',
+        sources: ['Sahih al-Bukhari (676)', 'Charter of Madinah'],
+        summary: 'Raising the mosque, uniting Muhājirūn and Anṣār, and drafting a pluralistic civic charter.',
+        body: [
+          'Upon arriving in Madinah, the Prophet ﷺ immediately focused on three pillars of civic life. First, he built Masjid al-Nabawī—not merely a place of prayer, but a community hub, council hall, and home to the Ṣuffah, an early school for dedicated learners. He also instituted the call to prayer (adhān).',
+          'Second, he forged a profound bond of brotherhood (mu’ākhāt) pairing each Makkan emigrant (Muhājir) with a Madinan helper (Anṣār), dissolving economic vulnerability and tribal rivalry. Third, he established the Charter (Constitution) of Madinah, outlining shared defense, mutual fairness, and civic rights across diverse tribes and religious communities.',
+          'Even as a community leader, his personal home life remained simple and active: he mended his own sandals, sewed his garments, served his family (Sahih al-Bukhari 676), and played warmly with his grandchildren.'
+        ],
+        takeaways: [
+          'Spiritual renewal is inseparable from social solidarity, education, and fair governance.',
+          'Great public leadership begins with humility and service inside one’s own home.'
+        ],
+        reflection: 'Which of the three Madinan pillars—spiritual center, brotherhood/mutual aid, or shared civic fairness—needs the most attention in communities today?',
+        quickCheck: {
+          question: 'What was the name of the early educational space attached to Masjid al-Nabawī?',
+          options: ['The Ṣuffah', 'Dār al-Arqam', 'The Bay‘ah', 'The Suq'],
+          correct: 0,
+          explanation: 'The Ṣuffah was a shaded area at Masjid al-Nabawī where companions devoted themselves to learning the Qur’an and Prophetic teachings.'
+        }
+      },
+      {
+        id: 'l10', moduleId: 'm3', title: 'Badr & Uhud: Steadfastness & Discipline', date: '2–3 AH / 624–625 CE', hijriShort: '2–3 AH', location: 'Badr & Mount Uhud', age: '54–55 years', readTime: '6 min read',
+        sources: ['Qur’an 3:123', 'Historical Chronicles'],
+        summary: 'Victory against the odds at Badr and hard-earned lessons in obedience and humility at Uhud.',
+        body: [
+          'In 2 AH, fasting in Ramadan was made obligatory, and on 17 Ramadan 2 AH (13 March 624 CE), the Battle of Badr took place. An outnumbered Muslim force of roughly 313 men (82 Muhājirūn, 61 Aws, and 170 Khazraj) faced a much larger, well-equipped Quraysh army. Against expectation, the believers emerged victorious—a moment referenced in Qur’an 3:123: “God helped you at Badr when you were very weak.”',
+          'A year later, on 23 March 625 CE (3 AH), Quraysh marched back with 3,000 fighters to Mount Uhud against about 700 Muslims. Initial Muslim momentum reversed when archers stationed on a hilltop left their assigned posts thinking victory was complete. Seventy companions were martyred, including the Prophet’s beloved uncle Ḥamzah, and the Prophet ﷺ himself was injured.',
+          'Rather than despairing or turning harsh, the Prophet ﷺ comforted the grieving community, affirmed consultation (shūrā), and emphasized that victory is tied to discipline and staying faithful to principle even when success looks within reach.'
+        ],
+        takeaways: [
+          'Badr taught gratitude and reliance when resources feel impossibly small.',
+          'Uhud taught that leaving your post when things look easy can undo hard-won progress.'
+        ],
+        reflection: 'Where in life are you most tempted to relax discipline right when a goal starts looking “already won”?',
+        quickCheck: {
+          question: 'Approximately how many Muslims fought at the Battle of Badr (17 Ramadan 2 AH)?',
+          options: ['1,400', '313', '700', '10,000'],
+          correct: 1,
+          explanation: 'The widely accepted figure for the Muslim force at Badr is 313 men facing a much larger Quraysh army.'
+        }
+      },
+      {
+        id: 'l11', moduleId: 'm3', title: 'The Battle of the Trench (Khandaq)', date: '5 AH / 627 CE', hijriShort: '5 AH', location: 'Madinah', age: '57 years', readTime: '4 min read',
+        sources: ['Early Seerah Tradition'],
+        summary: 'Innovative defense, shared physical labor, and patience during a tense coalition siege.',
+        body: [
+          'In 5 AH (627 CE), a confederation of hostile tribes numbering roughly 10,000 fighters marched to wipe out the Muslim community in Madinah. Consultation again proved decisive: Salmān al-Fārisī proposed digging a deep defensive trench across the city’s exposed northern flank—a strategy unfamiliar in Arabian warfare.',
+          'The Prophet ﷺ labored alongside the companions digging in cold weather and hunger, carrying earth and reciting poetry to lift morale. For weeks the coalition stalled behind the trench, unable to break through.',
+          'Ultimately, internal mistrust among the allies and a fierce, freezing wind scattered the coalition without a major pitched battle—preserving Madinah and marking the end of Quraysh’s ability to mount decisive offensive sieges.'
+        ],
+        takeaways: [
+          'Openness to diverse ideas (like Salmān’s Persian tactic) is a hallmark of confident leadership.',
+          'Leaders who share the hardest physical labor earn deep, unshakable loyalty.'
+        ],
+        reflection: 'Whose perspective outside your usual circle might offer the smartest solution to a problem you are facing today?',
+        quickCheck: {
+          question: 'Whose proposal inspired the defensive trench around Madinah in 5 AH?',
+          options: ['Abū Ayyūb al-Anṣārī', 'Salmān al-Fārisī', 'Khālid ibn al-Walīd', 'Zayd ibn Ḥārithah'],
+          correct: 1,
+          explanation: 'Salmān al-Fārisī suggested digging a trench along the exposed side of Madinah—a tactic new to Arabian warfare.'
+        }
+      },
+      {
+        id: 'l12', moduleId: 'm4', title: 'Treaty of Ḥudaybiyyah & Khaybar', date: '6–7 AH / 628–629 CE', hijriShort: '6–7 AH', location: 'Ḥudaybiyyah & Khaybar', age: '58–59 years', readTime: '5 min read',
+        sources: ['Surah al-Fatḥ (48:1)', 'Early Seerah Chronology'],
+        summary: 'Choosing a ten-year truce over impulse—and turning patience into a “clear victory.”',
+        body: [
+          'In 6 AH (628 CE), the Prophet ﷺ led 1,400 companions dressed in pilgrim garments (iḥrām) toward Makkah to perform ‘Umrah peacefully. When Quraysh blocked their entry at Ḥudaybiyyah, rumors of harm to emissary ‘Uthmān prompted the Pledge of Riḍwān beneath a tree.',
+          'During negotiations, the Prophet ﷺ accepted a ten-year truce whose immediate clauses seemed painfully one-sided to many companions—including returning home that year without entering the sanctuary. Yet the Qur’an revealed Surah al-Fatḥ (48:1), describing the peace accord as a “clear victory.”',
+          'Peace opened hearts faster than conflict ever could: in the calm years that followed, more people entered Islam than in all previous years combined. In 7 AH, following the Khaybar campaign, the Muslims returned peacefully to perform the compensatory ‘Umrah (‘Umrat al-Qaḍā’).'
+        ],
+        takeaways: [
+          'Short-term pride can blind us to long-term strategic peace.',
+          'True strength sometimes looks like stepping back from a fight to build an enduring future.'
+        ],
+        reflection: 'Have you ever accepted a frustrating compromise that later turned out to be your biggest breakthrough?',
+        quickCheck: {
+          question: 'How long was the truce agreed upon at the Treaty of Ḥudaybiyyah (6 AH)?',
+          options: ['2 years', '5 years', '10 years', '20 years'],
+          correct: 2,
+          explanation: 'The Treaty of Ḥudaybiyyah established a ten-year truce between the Muslims and Quraysh.'
+        }
+      },
+      {
+        id: 'l13', moduleId: 'm4', title: 'Conquest of Makkah & General Amnesty', date: '20 Ramadan 8 AH / 630 CE', hijriShort: '8 AH', location: 'Makkah', age: '60 years', readTime: '5 min read',
+        sources: ['Early Seerah Chronology'],
+        summary: 'Ten thousand enter Makkah in humility, forgiving decades of persecution without revenge.',
+        body: [
+          'When Quraysh breached the terms of Ḥudaybiyyah by aiding an attack on a tribe allied with Madinah, the Prophet ﷺ marched on Makkah in Ramadan 8 AH (630 CE) with about 10,000 companions (a force that grew to roughly 12,000 as tribes joined along the route).',
+          'Entering the city that had boycotted, ridiculed, and exiled him, the Prophet ﷺ rode with his head bowed low in gratitude and humility. Makkah fell with virtually no bloodshed, and the idols inside the Ka‘bah were removed.',
+          'Standing before his former persecutors, he asked what they expected him to do. They answered, “A noble brother, and the son of a noble brother.” He granted a sweeping general amnesty: no vengeful purges, no collective punishment—mercy at the exact peak of power.'
+        ],
+        takeaways: [
+          'Forgiveness when you hold full power is one of the highest expressions of moral strength.',
+          'Victory in the Seerah is crowned by humility, not arrogance.'
+        ],
+        reflection: 'Think of a grievance you still hold. What would mercy with dignity look like in that situation?',
+        quickCheck: {
+          question: 'Roughly how large was the army that initially marched with the Prophet ﷺ toward Makkah in Ramadan 8 AH?',
+          options: ['1,400', '3,000', '10,000', '313'],
+          correct: 2,
+          explanation: 'About 10,000 companions marched in Ramadan 8 AH, growing to around 12,000 as additional tribes joined.'
+        }
+      },
+      {
+        id: 'l14', moduleId: 'm4', title: 'Delegations, Farewell Ḥajj & Passing', date: '9–11 AH / 630–632 CE', hijriShort: '9–11 AH', location: 'Arafat & Madinah', age: '61–63 years', readTime: '5 min read',
+        sources: ['Farewell Sermon', 'Early Seerah Chronology'],
+        summary: 'The Year of Delegations, the timeless ethics of the Farewell Sermon, and a peaceful departure.',
+        body: [
+          'Following the Tabūk expedition in 9 AH, tribes from across the Arabian Peninsula journeyed to Madinah in what became known as the Year of Delegations (around sixty delegations visited according to one account). That year, Ḥajj also became obligatory.',
+          'In 10 AH, the Prophet ﷺ performed the Farewell Pilgrimage (Ḥajjat al-Widā‘). Standing on the plain of Arafat, he delivered his enduring Farewell Sermon affirming the sanctity of life and property, equality regardless of race or lineage, care and rights for women, and the abolition of exploitative interest and blood feuds.',
+          'In early 11 AH (632 CE), at age sixty-three, the Prophet ﷺ passed away peacefully in Madinah in the apartment of ‘Ā’ishah—commonly dated to Monday, 12 Rabī‘ al-Awwal 11 AH. Abū Bakr stepped forward to steady the grieving companions, reminding them that Muhammad ﷺ was a mortal messenger whose timeless message endures forever.'
+        ],
+        takeaways: [
+          'The Farewell Sermon distills universal human dignity, fairness, and accountability into a single address.',
+          'A life of 63 years transformed a fractured peninsula into a purposeful moral community anchored in mercy and justice.'
+        ],
+        reflection: 'Which principle from the Farewell Sermon resonates most urgently in the world you live in right now?',
+        quickCheck: {
+          question: 'Where did the Prophet ﷺ deliver the Farewell Sermon during Ḥajjat al-Widā‘ (10 AH)?',
+          options: ['Mount Ḥirā’', 'Plain of Arafat', 'Valley of Badr', 'Qubā’'],
+          correct: 1,
+          explanation: 'During the Farewell Pilgrimage in 10 AH, the Prophet ﷺ delivered his timeless Farewell Sermon at Arafat.'
+        }
+      }
+    ];
+
+    const FLASHCARDS = [
+      { id: 'f1', term: '‘Ām al-Fīl', arabic: 'عام الفيل', def: 'The Year of the Elephant (c. 570–571 CE), the year of the Prophet’s ﷺ birth in Makkah and Abraha’s failed expedition against the Ka‘bah.' },
+      { id: 'f2', term: 'Al-Amīn', arabic: 'الأمين', def: '“The Trustworthy”—the title Quraysh bestowed on Muhammad ﷺ long before prophethood for his honesty in trade and safekeeping.' },
+      { id: 'f3', term: 'Cave of Ḥirā’', arabic: 'غار حراء', def: 'A quiet cave overlooking Makkah where the Prophet ﷺ received the first revelation (Surah al-‘Alaq 96:1–5) in Ramadan 610 CE.' },
+      { id: 'f4', term: 'Dār al-Arqam', arabic: 'دار الأرقم', def: 'The discreet house in Makkah where early believers gathered privately to learn the Qur’an and pray before open preaching began.' },
+      { id: 'f5', term: '‘Ām al-Ḥuzn', arabic: 'عام الحزن', def: 'The Year of Sorrow (10th year of prophethood / c. 619 CE), marked by the passing of both Abū Ṭālib and Khadījah.' },
+      { id: 'f6', term: 'Pledges of ‘Aqabah', arabic: 'بيعتا العقبة', def: 'Two pivotal oaths at Mina (621 & 622 CE) in which delegations from Yathrib embraced Islam and pledged to protect the Prophet ﷺ.' },
+      { id: 'f7', term: 'Hijrah', arabic: 'الهجرة', def: 'The migration from Makkah to Madinah in 622 CE, chosen years later by Caliph ‘Umar to mark Year 1 of the Islamic calendar.' },
+      { id: 'f8', term: 'Mu’ākhāt', arabic: 'المؤاخاة', def: 'The bond of brotherhood forged in Madinah pairing Makkan emigrants (Muhājirūn) with Madinan helpers (Anṣār).' },
+      { id: 'f9', term: 'The Ṣuffah', arabic: 'الصفّة', def: 'The shaded porch inside Masjid al-Nabawī serving as an early school and home for companions devoted to learning.' },
+      { id: 'f10', term: 'Khandaq', arabic: 'الخندق', def: 'The Battle of the Trench (5 AH / 627 CE), where Salmān al-Fārisī proposed digging a trench to defend Madinah from a 10,000-strong coalition.' },
+      { id: 'f11', term: 'Ḥudaybiyyah', arabic: 'صلح الحديبية', def: 'A ten-year peace treaty signed in 6 AH (628 CE) with 1,400 companions present; called a “clear victory” in Qur’an 48:1.' },
+      { id: 'f12', term: 'Ḥajjat al-Widā‘', arabic: 'حجة الوداع', def: 'The Farewell Pilgrimage in 10 AH, during which the Prophet ﷺ delivered his Farewell Sermon on human equality and dignity at Arafat.' }
+    ];
+
+    const STORAGE_KEY = 'seerah_course_state_v1';
+
+    function defaultState() {
+      return {
+        activeView: 'home', activeLessonId: 'l1', completedLessons: [], bookmarkedLessons: [],
+        notes: {}, quickChecks: {}, masteredFlashcards: [], bestQuizScore: null,
+        timelineFilter: 'all', flashcardFilter: 'all', flashcardIndex: 0, flashcardFlipped: false,
+        quizModuleFilter: 'all', quizSession: null
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        return Object.assign(defaultState(), JSON.parse(raw), { activeView: 'home', flashcardFlipped: false, quizSession: null });
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          completedLessons: state.completedLessons,
+          bookmarkedLessons: state.bookmarkedLessons,
+          notes: state.notes,
+          quickChecks: state.quickChecks,
+          masteredFlashcards: state.masteredFlashcards,
+          bestQuizScore: state.bestQuizScore
+        }));
+      } catch (e) {}
+    }
+
+    let state = loadState();
+    let expandedTimelineId = null;
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-2');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function updateHeader() {
+      const total = LESSONS.length;
+      const done = state.completedLessons.length;
+      const pct = Math.round((done / total) * 100);
+      const txt = document.getElementById('headerProgressText');
+      const bar = document.getElementById('headerProgressBar');
+      if (txt) txt.textContent = `${done} / ${total} Lessons`;
+      if (bar) bar.style.width = `${pct}%`;
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const target = btn.getAttribute('data-nav');
+        const active = (state.activeView === target) || (target === 'home' && state.activeView === 'lesson');
+        btn.className = active
+          ? 'nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-emeraldDeep text-white shadow-xs transition'
+          : 'nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-muted hover:text-emeraldDeep hover:bg-white/70 transition';
+      });
+
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        const target = btn.getAttribute('data-nav');
+        const active = (state.activeView === target) || (target === 'home' && state.activeView === 'lesson');
+        btn.className = active
+          ? 'mobile-nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-semibold bg-emeraldSoft text-emeraldDeep'
+          : 'mobile-nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-muted hover:bg-sand';
+      });
+    }
+
+    function navigate(view, lessonId = null) {
+      state.activeView = view;
+      if (lessonId) state.activeLessonId = lessonId;
+      document.getElementById('mobileNav').classList.add('hidden');
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function getNextLessonId() {
+      const next = LESSONS.find(l => !state.completedLessons.includes(l.id));
+      return next ? next.id : LESSONS[0].id;
+    }
+
+    function renderHome() {
+      const total = LESSONS.length;
+      const done = state.completedLessons.length;
+      const pct = Math.round((done / total) * 100);
+      const notesCount = Object.values(state.notes).filter(v => v && v.trim().length > 0).length;
+      const nextLesson = LESSONS.find(l => l.id === getNextLessonId()) || LESSONS[0];
+      const bestQuizLabel = state.bestQuizScore ? `${state.bestQuizScore.score}/${state.bestQuizScore.total}` : '—';
+
+      const moduleCardsHtml = MODULES.map(mod => {
+        const modLessons = LESSONS.filter(l => l.moduleId === mod.id);
+        const modDone = modLessons.filter(l => state.completedLessons.includes(l.id)).length;
+        const modPct = Math.round((modDone / modLessons.length) * 100);
+        const accentBadge = mod.color === 'emerald' ? 'bg-emeraldSoft text-emeraldDeep border-[#CDE0D8]' : 'bg-goldSoft text-[#8A6326] border-[#E6D4B2]';
+        const barColor = mod.color === 'emerald' ? 'bg-emeraldDeep' : 'bg-goldAccent';
+
+        const lessonRows = modLessons.map(l => {
+          const isDone = state.completedLessons.includes(l.id);
+          const isBookmarked = state.bookmarkedLessons.includes(l.id);
+          return `
+            <button data-open-lesson="${l.id}" class="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-left border border-transparent hover:border-[#E5DEC9] hover:bg-parchment transition group">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-6 h-6 rounded-full shrink-0 flex items-center justify-center border ${isDone ? 'bg-emeraldDeep border-emeraldDeep text-white' : 'border-[#CFC7B5] bg-white text-transparent group-hover:border-emeraldDeep'} transition">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                </span>
+                <div class="min-w-0">
+                  <div class="text-sm font-medium text-ink group-hover:text-emeraldDeep truncate">${escapeHtml(l.title)}</div>
+                  <div class="text-xs text-muted">${escapeHtml(l.hijriShort)} · ${escapeHtml(l.readTime)}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                ${isBookmarked ? `<svg class="w-4 h-4 text-goldAccent" fill="currentColor" viewBox="0 0 24 24"><path d="M6 3a2 2 0 00-2 2v16l8-4 8 4V5a2 2 0 00-2-2H6z"/></svg>` : ''}
+                <svg class="w-4 h-4 text-[#B7AEA0] group-hover:text-emeraldDeep group-hover:translate-x-0.5 transition" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <article class="bg-white rounded-2xl border border-[#E5DEC9] shadow-xs overflow-hidden flex flex-col">
+            <div class="p-5 pb-3 border-b border-[#F0EAE0]">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${accentBadge}">Module ${mod.number}</span>
+                <span class="text-xs text-muted font-medium">${escapeHtml(mod.period)}</span>
+              </div>
+              <h3 class="font-serif-title text-2xl font-bold text-emeraldDeep leading-snug">${escapeHtml(mod.title)}</h3>
+              <p class="text-sm text-muted mt-1">${escapeHtml(mod.subtitle)}</p>
+              <div class="mt-3 flex items-center gap-2.5">
+                <div class="flex-1 h-1.5 bg-sand rounded-full overflow-hidden">
+                  <div class="h-full ${barColor} transition-all duration-300" style="width:${modPct}%"></div>
+                </div>
+                <span class="text-xs font-medium text-muted shrink-0">${modDone}/${modLessons.length}</span>
+              </div>
+            </div>
+            <div class="p-2.5 space-y-1 flex-1">${lessonRows}</div>
+          </article>
+        `;
+      }).join('');
+
+      return `
+        <section class="fade-in space-y-8">
+          <div class="relative rounded-3xl overflow-hidden border border-[#DFD5BE] shadow-sm min-h-[260px] flex items-end hero-bg">
+            <div class="relative z-10 w-full p-6 sm:p-10 flex flex-col lg:flex-row lg:items-end justify-between gap-6 text-white">
+              <div class="max-w-2xl">
+                <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-goldSoft/95 bg-black/25 backdrop-blur-xs px-3 py-1 rounded-full border border-goldSoft/30 mb-3">
+                  <span>4 Modules</span><span>·</span><span>14 Lessons</span><span>·</span><span>63 Years (c. 570–632 CE)</span>
+                </div>
+                <h1 class="font-serif-title text-3xl sm:text-5xl font-bold leading-tight">Al-Sīrah al-Nabawiyyah</h1>
+                <p class="text-sm sm:text-base text-white/90 mt-2 max-w-xl leading-relaxed">
+                  A structured, self-paced study course exploring the life, character, patience, and leadership of Prophet Muhammad ﷺ from Makkah to Madinah.
+                </p>
+              </div>
+              <div class="flex flex-wrap items-center gap-3 shrink-0">
+                <button data-open-lesson="${nextLesson.id}" class="px-5 py-3 rounded-xl bg-goldAccent hover:bg-[#A67A37] text-white font-semibold text-sm shadow-md transition flex items-center gap-2">
+                  <span>${done === 0 ? 'Start Course' : (done === total ? 'Review Course' : 'Continue Learning')}</span>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                </button>
+                <button data-nav-jump="timeline" class="px-4 py-3 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-xs border border-white/30 text-white font-medium text-sm transition">Explore Timeline</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="bg-white rounded-2xl p-4 border border-[#E5DEC9]">
+              <div class="text-xs font-medium text-muted uppercase tracking-wide">Course Progress</div>
+              <div class="mt-1.5 flex items-baseline gap-2">
+                <span class="text-2xl font-bold text-emeraldDeep">${pct}%</span>
+                <span class="text-xs text-muted">${done}/${total} done</span>
+              </div>
+              <div class="mt-2 h-1.5 bg-sand rounded-full overflow-hidden">
+                <div class="h-full bg-emeraldDeep transition-all duration-300" style="width:${pct}%"></div>
+              </div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-[#E5DEC9] cursor-pointer hover:border-goldAccent transition" data-nav-jump="quiz">
+              <div class="text-xs font-medium text-muted uppercase tracking-wide">Best Quiz Score</div>
+              <div class="mt-1.5 text-2xl font-bold text-emeraldDeep">${bestQuizLabel}</div>
+              <div class="mt-1 text-xs text-goldAccent font-medium">Take practice quiz →</div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-[#E5DEC9] cursor-pointer hover:border-goldAccent transition" data-nav-jump="flashcards">
+              <div class="text-xs font-medium text-muted uppercase tracking-wide">Flashcards Mastered</div>
+              <div class="mt-1.5 flex items-baseline gap-2">
+                <span class="text-2xl font-bold text-emeraldDeep">${state.masteredFlashcards.length}</span>
+                <span class="text-xs text-muted">/ ${FLASHCARDS.length} terms</span>
+              </div>
+              <div class="mt-1 text-xs text-goldAccent font-medium">Study key terms →</div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-[#E5DEC9] cursor-pointer hover:border-goldAccent transition" data-nav-jump="notes">
+              <div class="text-xs font-medium text-muted uppercase tracking-wide">Personal Notes</div>
+              <div class="mt-1.5 flex items-baseline gap-2">
+                <span class="text-2xl font-bold text-emeraldDeep">${notesCount}</span>
+                <span class="text-xs text-muted">· ${state.bookmarkedLessons.length} saved</span>
+              </div>
+              <div class="mt-1 text-xs text-goldAccent font-medium">Open journal →</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-end justify-between gap-4 mb-4">
+              <div>
+                <h2 class="font-serif-title text-2xl sm:text-3xl font-bold text-emeraldDeep">Course Curriculum</h2>
+                <p class="text-sm text-muted">Select any lesson below to read, check your understanding, and write reflections.</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">${moduleCardsHtml}</div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderLesson() {
+      const idx = LESSONS.findIndex(l => l.id === state.activeLessonId);
+      const lesson = LESSONS[idx] || LESSONS[0];
+      const mod = MODULES.find(m => m.id === lesson.moduleId);
+      const prevLesson = idx > 0 ? LESSONS[idx - 1] : null;
+      const nextLesson = idx < LESSONS.length - 1 ? LESSONS[idx + 1] : null;
+      const isDone = state.completedLessons.includes(lesson.id);
+      const isBookmarked = state.bookmarkedLessons.includes(lesson.id);
+      const savedNote = state.notes[lesson.id] || '';
+      const chosenCheck = state.quickChecks[lesson.id];
+
+      const checkOptionsHtml = lesson.quickCheck.options.map((opt, oIdx) => {
+        let cls = 'border-[#E5DEC9] bg-parchment hover:border-emeraldDeep text-ink';
+        if (chosenCheck !== undefined) {
+          if (oIdx === lesson.quickCheck.correct) cls = 'border-emeraldDeep bg-emeraldSoft text-emeraldDeep font-medium';
+          else if (oIdx === chosenCheck) cls = 'border-red-300 bg-red-50 text-red-800';
+          else cls = 'border-[#ECE6D8] bg-white text-muted opacity-70';
+        }
+        return `
+          <button data-quick-check="${oIdx}" class="w-full text-left px-4 py-3 rounded-xl border text-sm transition flex items-center gap-3 ${cls}">
+            <span class="w-6 h-6 rounded-full border border-current/30 text-xs font-semibold flex items-center justify-center shrink-0">${String.fromCharCode(65 + oIdx)}</span>
+            <span>${escapeHtml(opt)}</span>
+          </button>
+        `;
+      }).join('');
+
+      return `
+        <section class="fade-in max-w-3xl mx-auto space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <button data-nav-jump="home" class="inline-flex items-center gap-1.5 text-sm font-medium text-emeraldDeep hover:underline">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+              <span>Back to Course</span>
+            </button>
+            <div class="flex items-center gap-2">
+              <button id="bookmarkLessonBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${isBookmarked ? 'bg-goldSoft border-goldAccent text-[#8A6326]' : 'bg-white border-[#E5DEC9] text-muted hover:text-emeraldDeep'}">
+                <svg class="w-3.5 h-3.5" fill="${isBookmarked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+                <span>${isBookmarked ? 'Saved' : 'Bookmark'}</span>
+              </button>
+              <button id="toggleCompleteBtn" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition ${isDone ? 'bg-emeraldDeep border-emeraldDeep text-white' : 'bg-white border-emeraldDeep text-emeraldDeep hover:bg-emeraldSoft'}">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                <span>${isDone ? 'Completed' : 'Mark Complete'}</span>
+              </button>
+            </div>
+          </div>
+
+          <article class="bg-white rounded-3xl border border-[#E5DEC9] shadow-xs overflow-hidden">
+            <div class="p-6 sm:p-8 border-b border-[#F0EAE0] bg-gradient-to-b from-sand/60 to-white">
+              <div class="text-xs font-semibold uppercase tracking-wider text-goldAccent mb-2">Module ${mod.number}: ${escapeHtml(mod.title)} · Lesson ${idx + 1} of ${LESSONS.length}</div>
+              <h1 class="font-serif-title text-3xl sm:text-4xl font-bold text-emeraldDeep leading-tight">${escapeHtml(lesson.title)}</h1>
+              <p class="text-muted text-sm sm:text-base mt-2">${escapeHtml(lesson.summary)}</p>
+              <div class="flex flex-wrap gap-2 mt-4">
+                <span class="text-xs px-3 py-1 rounded-full bg-emeraldSoft text-emeraldDeep font-medium">${escapeHtml(lesson.date)}</span>
+                <span class="text-xs px-3 py-1 rounded-full bg-sand text-ink font-medium">${escapeHtml(lesson.location)}</span>
+                <span class="text-xs px-3 py-1 rounded-full bg-sand text-ink font-medium">Age: ${escapeHtml(lesson.age)}</span>
+                <span class="text-xs px-3 py-1 rounded-full bg-goldSoft text-[#8A6326] font-medium">${escapeHtml(lesson.readTime)}</span>
+              </div>
+            </div>
+
+            <div class="p-6 sm:p-8 space-y-5 text-[15.5px] leading-relaxed text-ink/95">
+              ${lesson.body.map(p => `<p>${escapeHtml(p)}</p>`).join('')}
+              <div class="gold-rule my-6"></div>
+              <div class="bg-emeraldSoft/65 rounded-2xl p-5 border border-[#D4E4DD]">
+                <h2 class="font-serif-title text-xl font-bold text-emeraldDeep mb-3">Key Lessons for Today</h2>
+                <ul class="space-y-2.5 text-sm text-ink">
+                  ${lesson.takeaways.map(t => `<li class="flex items-start gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-goldAccent mt-2 shrink-0"></span><span>${escapeHtml(t)}</span></li>`).join('')}
+                </ul>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 pt-1 text-xs text-muted">
+                <span class="font-semibold text-ink">Source Anchors:</span>
+                ${lesson.sources.map(s => `<span class="px-2.5 py-0.5 rounded-md bg-sand border border-[#E5DEC9]">${escapeHtml(s)}</span>`).join('')}
+              </div>
+            </div>
+          </article>
+
+          <div class="bg-white rounded-2xl border border-[#E5DEC9] p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="font-serif-title text-xl font-bold text-emeraldDeep">Check Your Understanding</h2>
+              ${chosenCheck !== undefined ? `<button id="resetQuickCheckBtn" class="text-xs font-medium text-muted hover:text-emeraldDeep underline">Try again</button>` : ''}
+            </div>
+            <p class="text-sm font-medium text-ink">${escapeHtml(lesson.quickCheck.question)}</p>
+            <div class="space-y-2">${checkOptionsHtml}</div>
+            ${chosenCheck !== undefined ? `
+              <div class="p-3.5 rounded-xl text-sm ${chosenCheck === lesson.quickCheck.correct ? 'bg-emeraldSoft text-emeraldDeep border border-[#CDE0D8]' : 'bg-goldSoft/70 text-[#6F4E1B] border border-[#E6D4B2]'}">
+                <span class="font-semibold">${chosenCheck === lesson.quickCheck.correct ? 'Correct — ' : 'Note — '}</span>
+                ${escapeHtml(lesson.quickCheck.explanation)}
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="bg-white rounded-2xl border border-[#E5DEC9] p-6 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="font-serif-title text-xl font-bold text-emeraldDeep">Personal Reflection</h2>
+              <span id="noteSavedStatus" class="text-xs text-muted">${savedNote.trim() ? 'Saved locally' : 'Auto-saves as you type'}</span>
+            </div>
+            <p class="text-sm italic text-muted font-serif-title text-base">“${escapeHtml(lesson.reflection)}”</p>
+            <textarea id="lessonNoteInput" rows="4" placeholder="Write your thoughts, takeaways, or questions from this lesson..." class="w-full rounded-xl border border-[#DFD6C2] bg-parchment/60 px-4 py-3 text-sm text-ink placeholder:text-[#9AA39F] focus:outline-none focus:ring-2 focus:ring-emeraldDeep/25 focus:border-emeraldDeep transition resize-y">${escapeHtml(savedNote)}</textarea>
+          </div>
+
+          <div class="flex items-center justify-between gap-4 pt-2">
+            ${prevLesson ? `
+              <button data-open-lesson="${prevLesson.id}" class="flex-1 max-w-[48%] text-left p-4 rounded-2xl bg-white border border-[#E5DEC9] hover:border-emeraldDeep transition">
+                <div class="text-xs text-muted mb-0.5">← Previous</div>
+                <div class="text-sm font-semibold text-emeraldDeep truncate">${escapeHtml(prevLesson.title)}</div>
+              </button>
+            ` : '<div></div>'}
+            ${nextLesson ? `
+              <button data-open-lesson="${nextLesson.id}" class="flex-1 max-w-[48%] text-right p-4 rounded-2xl bg-emeraldDeep text-white hover:bg-emeraldMid transition">
+                <div class="text-xs text-goldSoft mb-0.5">Next Lesson →</div>
+                <div class="text-sm font-semibold truncate">${escapeHtml(nextLesson.title)}</div>
+              </button>
+            ` : `
+              <button data-nav-jump="quiz" class="flex-1 max-w-[48%] text-right p-4 rounded-2xl bg-goldAccent text-white hover:bg-[#A67A37] transition">
+                <div class="text-xs text-white/85 mb-0.5">Finished Reading →</div>
+                <div class="text-sm font-semibold">Take the Practice Quiz</div>
+              </button>
+            `}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderTimeline() {
+      const filters = [
+        { id: 'all', label: 'All Eras' },
+        { id: 'm1', label: 'Before Prophethood' },
+        { id: 'm2', label: 'Makkan Period' },
+        { id: 'm3', label: 'Madinan Foundation' },
+        { id: 'm4', label: 'Victory & Farewell' }
+      ];
+      const items = LESSONS.filter(l => state.timelineFilter === 'all' || l.moduleId === state.timelineFilter);
+
+      return `
+        <section class="fade-in max-w-4xl mx-auto space-y-6">
+          <div>
+            <h1 class="font-serif-title text-3xl sm:text-4xl font-bold text-emeraldDeep">Chronological Timeline</h1>
+            <p class="text-sm text-muted mt-1">Trace all 63 years of the Seerah in order. Click any milestone to expand context.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            ${filters.map(f => `<button data-timeline-filter="${f.id}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${state.timelineFilter === f.id ? 'bg-emeraldDeep text-white border-emeraldDeep' : 'bg-white text-muted border-[#E5DEC9] hover:border-emeraldDeep hover:text-emeraldDeep'}">${escapeHtml(f.label)}</button>`).join('')}
+          </div>
+          <div class="relative pl-6 sm:pl-8 space-y-4">
+            <div class="absolute left-2 sm:left-3 top-2 bottom-2 w-0.5 bg-[#DFD5BE]"></div>
+            ${items.map(l => {
+              const isOpen = expandedTimelineId === l.id;
+              const isDone = state.completedLessons.includes(l.id);
+              return `
+                <div class="relative">
+                  <span class="absolute -left-[22px] sm:-left-[26px] top-5 w-3.5 h-3.5 rounded-full border-2 border-parchment ${isDone ? 'bg-emeraldDeep' : 'bg-goldAccent'} ring-2 ring-[#DFD5BE]"></span>
+                  <div class="bg-white rounded-2xl border ${isOpen ? 'border-emeraldDeep shadow-sm' : 'border-[#E5DEC9]'} overflow-hidden transition">
+                    <button data-timeline-toggle="${l.id}" class="w-full p-4 sm:p-5 text-left flex items-start justify-between gap-4">
+                      <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                          <span class="text-xs font-semibold text-goldAccent">${escapeHtml(l.date)}</span>
+                          <span class="text-xs text-muted">· ${escapeHtml(l.location)}</span>
+                          ${isDone ? `<span class="text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full bg-emeraldSoft text-emeraldDeep">Completed</span>` : ''}
+                        </div>
+                        <h3 class="font-serif-title text-xl font-bold text-emeraldDeep">${escapeHtml(l.title)}</h3>
+                        <p class="text-sm text-muted mt-1">${escapeHtml(l.summary)}</p>
+                      </div>
+                      <svg class="w-5 h-5 text-muted shrink-0 mt-1 transition-transform ${isOpen ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                    ${isOpen ? `
+                      <div class="px-4 sm:px-5 pb-5 pt-2 border-t border-[#F0EAE0] bg-parchment/50 space-y-3">
+                        <p class="text-sm text-ink leading-relaxed">${escapeHtml(l.body[0])}</p>
+                        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                          <span class="text-xs text-muted">Approximate age: <strong class="text-ink">${escapeHtml(l.age)}</strong></span>
+                          <button data-open-lesson="${l.id}" class="px-4 py-2 rounded-xl bg-emeraldDeep text-white text-xs font-semibold hover:bg-emeraldMid transition">Open Full Lesson →</button>
+                        </div>
+                      </div>
+                    ` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function startQuizSession(modFilter) {
+      state.quizModuleFilter = modFilter;
+      const pool = LESSONS.filter(l => modFilter === 'all' || l.moduleId === modFilter).map(l => ({
+        lessonId: l.id, lessonTitle: l.title, hijriShort: l.hijriShort,
+        question: l.quickCheck.question, options: l.quickCheck.options,
+        correct: l.quickCheck.correct, explanation: l.quickCheck.explanation
+      }));
+      state.quizSession = { questions: pool, index: 0, answers: {}, finished: false };
+      render();
+    }
+
+    function renderQuiz() {
+      const filters = [
+        { id: 'all', label: 'All Modules (14)' }, { id: 'm1', label: 'Module 1 (3)' },
+        { id: 'm2', label: 'Module 2 (4)' }, { id: 'm3', label: 'Module 3 (4)' }, { id: 'm4', label: 'Module 4 (3)' }
+      ];
+
+      if (!state.quizSession) {
+        return `
+          <section class="fade-in max-w-2xl mx-auto space-y-6">
+            <div class="text-center space-y-2">
+              <h1 class="font-serif-title text-3xl sm:text-4xl font-bold text-emeraldDeep">Seerah Practice Quiz</h1>
+              <p class="text-sm text-muted">Test your recall of dates, places, treaties, and lessons across the Prophet’s ﷺ biography.</p>
+            </div>
+            <div class="bg-white rounded-3xl border border-[#E5DEC9] p-6 sm:p-8 space-y-6 shadow-xs">
+              <div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-muted mb-3">Choose a Study Focus</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  ${filters.map(f => `<button data-quiz-filter="${f.id}" class="px-4 py-3 rounded-xl text-sm font-medium border text-left transition ${state.quizModuleFilter === f.id ? 'bg-emeraldSoft border-emeraldDeep text-emeraldDeep font-semibold' : 'bg-parchment border-[#E5DEC9] text-ink hover:border-emeraldDeep'}">${escapeHtml(f.label)}</button>`).join('')}
+                </div>
+              </div>
+              ${state.bestQuizScore ? `
+                <div class="p-4 rounded-xl bg-goldSoft/60 border border-[#E6D4B2] flex items-center justify-between">
+                  <span class="text-sm text-[#6F4E1B]">Your best full-run score</span>
+                  <span class="font-bold text-emeraldDeep">${state.bestQuizScore.score} / ${state.bestQuizScore.total} (${Math.round((state.bestQuizScore.score / state.bestQuizScore.total) * 100)}%)</span>
+                </div>
+              ` : ''}
+              <button id="startQuizBtn" class="w-full py-3.5 rounded-xl bg-emeraldDeep hover:bg-emeraldMid text-white font-semibold text-sm transition shadow-xs">Begin Quiz →</button>
+            </div>
+          </section>
+        `;
+      }
+
+      const qs = state.quizSession;
+      if (qs.finished) {
+        const total = qs.questions.length;
+        let score = 0;
+        qs.questions.forEach((q, i) => { if (qs.answers[i] === q.correct) score++; });
+        const pct = Math.round((score / total) * 100);
+        const msg = pct >= 85 ? 'Excellent command of the Seerah!' : (pct >= 60 ? 'Strong progress—review the highlighted lessons to sharpen recall.' : 'A helpful start. Revisit the lessons and try again.');
+
+        return `
+          <section class="fade-in max-w-2xl mx-auto space-y-6">
+            <div class="bg-white rounded-3xl border border-[#E5DEC9] p-6 sm:p-8 text-center space-y-4">
+              <div class="w-16 h-16 mx-auto rounded-full bg-emeraldSoft text-emeraldDeep flex items-center justify-center font-serif-title text-2xl font-bold border border-[#CDE0D8]">${pct}%</div>
+              <h1 class="font-serif-title text-3xl font-bold text-emeraldDeep">Quiz Complete</h1>
+              <p class="text-base text-ink font-medium">You scored ${score} out of ${total}</p>
+              <p class="text-sm text-muted max-w-md mx-auto">${msg}</p>
+              <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <button id="retakeQuizBtn" class="px-5 py-2.5 rounded-xl bg-emeraldDeep text-white text-sm font-semibold hover:bg-emeraldMid transition">Retake Quiz</button>
+                <button id="newQuizMenuBtn" class="px-5 py-2.5 rounded-xl bg-sand text-ink text-sm font-medium hover:bg-[#E6DFD0] transition">Choose Another Module</button>
+              </div>
+            </div>
+            <div class="space-y-3">
+              <h2 class="font-serif-title text-xl font-bold text-emeraldDeep">Answer Review</h2>
+              ${qs.questions.map((q, i) => {
+                const ok = qs.answers[i] === q.correct;
+                return `
+                  <div class="bg-white rounded-2xl border ${ok ? 'border-[#CDE0D8]' : 'border-red-200'} p-4 space-y-1.5">
+                    <div class="flex items-center justify-between gap-2 text-xs">
+                      <span class="font-semibold ${ok ? 'text-emeraldDeep' : 'text-red-700'}">${ok ? '✓ Correct' : '✕ Needs Review'}</span>
+                      <button data-open-lesson="${q.lessonId}" class="text-goldAccent hover:underline font-medium">${escapeHtml(q.lessonTitle)} →</button>
+                    </div>
+                    <p class="text-sm font-medium text-ink">${escapeHtml(q.question)}</p>
+                    <p class="text-xs text-muted">Correct answer: <strong class="text-ink">${escapeHtml(q.options[q.correct])}</strong> — ${escapeHtml(q.explanation)}</p>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        `;
+      }
+
+      const q = qs.questions[qs.index];
+      const answered = qs.answers[qs.index] !== undefined;
+      const pct = Math.round((qs.index / qs.questions.length) * 100);
+
+      return `
+        <section class="fade-in max-w-2xl mx-auto space-y-5">
+          <div class="flex items-center justify-between text-xs font-medium text-muted">
+            <button id="exitQuizBtn" class="hover:text-emeraldDeep">← Change focus</button>
+            <span>Question ${qs.index + 1} of ${qs.questions.length}</span>
+          </div>
+          <div class="h-2 bg-sand rounded-full overflow-hidden">
+            <div class="h-full bg-emeraldDeep transition-all duration-300" style="width:${pct}%"></div>
+          </div>
+          <div class="bg-white rounded-3xl border border-[#E5DEC9] p-6 sm:p-8 space-y-5 shadow-xs">
+            <div class="text-xs font-semibold uppercase tracking-wider text-goldAccent">${escapeHtml(q.hijriShort)} · ${escapeHtml(q.lessonTitle)}</div>
+            <h2 class="font-serif-title text-2xl font-bold text-emeraldDeep leading-snug">${escapeHtml(q.question)}</h2>
+            <div class="space-y-2.5">
+              ${q.options.map((opt, oIdx) => {
+                let cls = 'border-[#E5DEC9] bg-parchment hover:border-emeraldDeep text-ink';
+                if (answered) {
+                  if (oIdx === q.correct) cls = 'border-emeraldDeep bg-emeraldSoft text-emeraldDeep font-medium';
+                  else if (oIdx === qs.answers[qs.index]) cls = 'border-red-300 bg-red-50 text-red-800';
+                  else cls = 'border-[#ECE6D8] bg-white text-muted opacity-65';
+                }
+                return `
+                  <button data-quiz-answer="${oIdx}" ${answered ? 'disabled' : ''} class="w-full text-left px-4 py-3.5 rounded-xl border text-sm transition flex items-center gap-3 ${cls}">
+                    <span class="w-6 h-6 rounded-full border border-current/30 text-xs font-semibold flex items-center justify-center shrink-0">${String.fromCharCode(65 + oIdx)}</span>
+                    <span>${escapeHtml(opt)}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            ${answered ? `
+              <div class="p-4 rounded-xl text-sm ${qs.answers[qs.index] === q.correct ? 'bg-emeraldSoft text-emeraldDeep border border-[#CDE0D8]' : 'bg-goldSoft/70 text-[#6F4E1B] border border-[#E6D4B2]'}">
+                <span class="font-semibold">${qs.answers[qs.index] === q.correct ? 'Correct! ' : 'Explanation: '}</span>${escapeHtml(q.explanation)}
+              </div>
+              <div class="flex justify-end">
+                <button id="nextQuizBtn" class="px-5 py-2.5 rounded-xl bg-emeraldDeep text-white text-sm font-semibold hover:bg-emeraldMid transition">
+                  ${qs.index + 1 === qs.questions.length ? 'View Results →' : 'Next Question →'}
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        </section>
+      `;
+    }
+
+    function getFilteredFlashcards() {
+      return FLASHCARDS.filter(c => {
+        if (state.flashcardFilter === 'mastered') return state.masteredFlashcards.includes(c.id);
+        if (state.flashcardFilter === 'review') return !state.masteredFlashcards.includes(c.id);
+        return true;
+      });
+    }
+
+    function renderFlashcards() {
+      const deck = getFilteredFlashcards();
+      if (state.flashcardIndex >= deck.length) state.flashcardIndex = 0;
+      const card = deck[state.flashcardIndex];
+
+      return `
+        <section class="fade-in max-w-2xl mx-auto space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <h1 class="font-serif-title text-3xl sm:text-4xl font-bold text-emeraldDeep">Key Terms Flashcards</h1>
+              <p class="text-sm text-muted mt-1">Click the card or press <kbd class="px-1.5 py-0.5 text-xs bg-sand rounded border border-[#E5DEC9]">Space</kbd> to flip.</p>
+            </div>
+            <div class="text-xs font-semibold text-emeraldDeep bg-emeraldSoft px-3 py-1.5 rounded-full border border-[#CDE0D8] self-start">${state.masteredFlashcards.length} / ${FLASHCARDS.length} Mastered</div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex gap-2">
+              ${[
+                { id: 'all', label: `All (${FLASHCARDS.length})` },
+                { id: 'review', label: `To Review (${FLASHCARDS.length - state.masteredFlashcards.length})` },
+                { id: 'mastered', label: `Mastered (${state.masteredFlashcards.length})` }
+              ].map(f => `<button data-fc-filter="${f.id}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${state.flashcardFilter === f.id ? 'bg-emeraldDeep text-white border-emeraldDeep' : 'bg-white text-muted border-[#E5DEC9] hover:border-emeraldDeep'}">${escapeHtml(f.label)}</button>`).join('')}
+            </div>
+            <button id="shuffleFcBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-sand hover:bg-[#E7E0D1] text-ink transition">Shuffle</button>
+          </div>
+
+          ${deck.length === 0 ? `
+            <div class="bg-white rounded-3xl border border-[#E5DEC9] p-10 text-center space-y-2">
+              <p class="font-serif-title text-2xl font-bold text-emeraldDeep">All caught up!</p>
+              <p class="text-sm text-muted">There are no cards in this filter right now.</p>
+              <button data-fc-filter="all" class="mt-3 px-4 py-2 rounded-xl bg-emeraldDeep text-white text-xs font-semibold">Show All Cards</button>
+            </div>
+          ` : `
+            <div class="perspective cursor-pointer" id="flashcardStage">
+              <div class="flip-inner ${state.flashcardFlipped ? 'is-flipped' : ''}">
+                <div class="flip-face bg-white rounded-3xl border border-[#DFD5BE] shadow-sm p-8 flex flex-col items-center justify-center text-center">
+                  <div class="text-xs font-semibold uppercase tracking-widest text-goldAccent mb-3">Card ${state.flashcardIndex + 1} of ${deck.length}</div>
+                  <div class="font-serif-title text-4xl font-bold text-emeraldDeep mb-2">${escapeHtml(card.term)}</div>
+                  <div class="font-serif-title text-2xl text-muted" dir="rtl">${escapeHtml(card.arabic)}</div>
+                  <div class="mt-8 text-xs text-muted">Tap to reveal meaning</div>
+                </div>
+                <div class="flip-face flip-back bg-emeraldDeep text-white rounded-3xl border border-goldAccent/50 shadow-sm p-8 flex flex-col items-center justify-center text-center">
+                  <div class="text-xs font-semibold uppercase tracking-widest text-goldSoft mb-3">${escapeHtml(card.term)}</div>
+                  <p class="text-base sm:text-lg leading-relaxed max-w-md">${escapeHtml(card.def)}</p>
+                  <div class="mt-8 text-xs text-white/70">Tap to flip back</div>
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <button id="prevFcBtn" class="px-4 py-2.5 rounded-xl bg-white border border-[#E5DEC9] text-sm font-medium text-ink hover:border-emeraldDeep transition">← Prev</button>
+              <button id="toggleMasterFcBtn" class="px-5 py-2.5 rounded-xl text-sm font-semibold border transition ${state.masteredFlashcards.includes(card.id) ? 'bg-goldSoft border-goldAccent text-[#8A6326]' : 'bg-emeraldDeep border-emeraldDeep text-white hover:bg-emeraldMid'}">
+                ${state.masteredFlashcards.includes(card.id) ? '✓ Mastered (Unmark)' : 'Mark as Mastered'}
+              </button>
+              <button id="nextFcBtn" class="px-4 py-2.5 rounded-xl bg-white border border-[#E5DEC9] text-sm font-medium text-ink hover:border-emeraldDeep transition">Next →</button>
+            </div>
+          `}
+        </section>
+      `;
+    }
+
+    function renderNotes() {
+      const notesEntries = LESSONS.filter(l => (state.notes[l.id] || '').trim().length > 0);
+      const bookmarked = LESSONS.filter(l => state.bookmarkedLessons.includes(l.id));
+
+      return `
+        <section class="fade-in max-w-4xl mx-auto space-y-8">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <h1 class="font-serif-title text-3xl sm:text-4xl font-bold text-emeraldDeep">My Notes & Bookmarks</h1>
+              <p class="text-sm text-muted mt-1">All reflections are saved automatically in your browser.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="exportNotesBtn" class="px-4 py-2 rounded-xl bg-emeraldDeep text-white text-xs font-semibold hover:bg-emeraldMid transition">Export Notes (.txt)</button>
+              <button id="openResetModalBtn" class="px-4 py-2 rounded-xl bg-white border border-[#E5DEC9] text-red-700 text-xs font-semibold hover:bg-red-50 transition">Reset Progress</button>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <h2 class="font-serif-title text-2xl font-bold text-emeraldDeep">Bookmarked Lessons (${bookmarked.length})</h2>
+            ${bookmarked.length === 0 ? `
+              <div class="bg-white rounded-2xl border border-[#E5DEC9] p-6 text-sm text-muted">No bookmarked lessons yet. Open any lesson and click <strong>Bookmark</strong> to save it here.</div>
+            ` : `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${bookmarked.map(l => `
+                  <button data-open-lesson="${l.id}" class="bg-white rounded-2xl border border-[#E5DEC9] hover:border-goldAccent p-4 text-left transition group">
+                    <div class="text-xs font-semibold text-goldAccent mb-1">${escapeHtml(l.date)}</div>
+                    <div class="font-serif-title text-xl font-bold text-emeraldDeep group-hover:underline">${escapeHtml(l.title)}</div>
+                    <div class="text-xs text-muted mt-1">${escapeHtml(l.summary)}</div>
+                  </button>
+                `).join('')}
+              </div>
+            `}
+          </div>
+
+          <div class="space-y-3">
+            <h2 class="font-serif-title text-2xl font-bold text-emeraldDeep">Reflection Journal (${notesEntries.length})</h2>
+            ${notesEntries.length === 0 ? `
+              <div class="bg-white rounded-2xl border border-[#E5DEC9] p-6 text-sm text-muted">Your reflection journal is empty. Write a note at the bottom of any lesson to review it here.</div>
+            ` : `
+              <div class="space-y-3">
+                ${notesEntries.map(l => `
+                  <div class="bg-white rounded-2xl border border-[#E5DEC9] p-5 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <div>
+                        <span class="text-xs font-semibold text-goldAccent">${escapeHtml(l.hijriShort)}</span>
+                        <h3 class="font-serif-title text-xl font-bold text-emeraldDeep">${escapeHtml(l.title)}</h3>
+                      </div>
+                      <button data-open-lesson="${l.id}" class="text-xs font-semibold text-emeraldDeep hover:underline shrink-0">Edit in Lesson →</button>
+                    </div>
+                    <p class="text-sm text-ink whitespace-pre-wrap leading-relaxed bg-parchment/70 rounded-xl p-3.5 border border-[#EFE9DC]">${escapeHtml(state.notes[l.id])}</p>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </section>
+      `;
+    }
+
+    function render() {
+      updateHeader();
+      const main = document.getElementById('appMain');
+      if (!main) return;
+      if (state.activeView === 'home') main.innerHTML = renderHome();
+      else if (state.activeView === 'lesson') main.innerHTML = renderLesson();
+      else if (state.activeView === 'timeline') main.innerHTML = renderTimeline();
+      else if (state.activeView === 'quiz') main.innerHTML = renderQuiz();
+      else if (state.activeView === 'flashcards') main.innerHTML = renderFlashcards();
+      else if (state.activeView === 'notes') main.innerHTML = renderNotes();
+      bindViewEvents();
+    }
+
+    function bindViewEvents() {
+      document.querySelectorAll('[data-open-lesson]').forEach(el => el.addEventListener('click', () => navigate('lesson', el.getAttribute('data-open-lesson'))));
+      document.querySelectorAll('[data-nav-jump]').forEach(el => el.addEventListener('click', () => navigate(el.getAttribute('data-nav-jump'))));
+
+      const bmBtn = document.getElementById('bookmarkLessonBtn');
+      if (bmBtn) bmBtn.addEventListener('click', () => {
+        const id = state.activeLessonId;
+        state.bookmarkedLessons = state.bookmarkedLessons.includes(id) ? state.bookmarkedLessons.filter(x => x !== id) : [...state.bookmarkedLessons, id];
+        showToast(state.bookmarkedLessons.includes(id) ? 'Lesson bookmarked' : 'Removed from bookmarks');
+        saveState(); render();
+      });
+
+      const compBtn = document.getElementById('toggleCompleteBtn');
+      if (compBtn) compBtn.addEventListener('click', () => {
+        const id = state.activeLessonId;
+        state.completedLessons = state.completedLessons.includes(id) ? state.completedLessons.filter(x => x !== id) : [...state.completedLessons, id];
+        showToast(state.completedLessons.includes(id) ? 'Lesson marked complete!' : 'Marked as incomplete');
+        saveState(); render();
+      });
+
+      document.querySelectorAll('[data-quick-check]').forEach(btn => btn.addEventListener('click', () => {
+        state.quickChecks[state.activeLessonId] = parseInt(btn.getAttribute('data-quick-check'), 10);
+        saveState(); render();
+      }));
+
+      const resetCheckBtn = document.getElementById('resetQuickCheckBtn');
+      if (resetCheckBtn) resetCheckBtn.addEventListener('click', () => { delete state.quickChecks[state.activeLessonId]; saveState(); render(); });
+
+      const noteInput = document.getElementById('lessonNoteInput');
+      if (noteInput) {
+        let saveTimeout;
+        noteInput.addEventListener('input', () => {
+          const val = noteInput.value;
+          state.notes[state.activeLessonId] = val;
+          const status = document.getElementById('noteSavedStatus');
+          if (status) status.textContent = 'Saving...';
+          clearTimeout(saveTimeout);
+          saveTimeout = setTimeout(() => { saveState(); if (status) status.textContent = val.trim() ? 'Saved locally' : 'Auto-saves as you type'; }, 300);
+        });
+      }
+
+      document.querySelectorAll('[data-timeline-filter]').forEach(btn => btn.addEventListener('click', () => { state.timelineFilter = btn.getAttribute('data-timeline-filter'); render(); }));
+      document.querySelectorAll('[data-timeline-toggle]').forEach(btn => btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-timeline-toggle');
+        expandedTimelineId = expandedTimelineId === id ? null : id;
+        render();
+      }));
+
+      document.querySelectorAll('[data-quiz-filter]').forEach(btn => btn.addEventListener('click', () => { state.quizModuleFilter = btn.getAttribute('data-quiz-filter'); render(); }));
+      const startQuizBtn = document.getElementById('startQuizBtn');
+      if (startQuizBtn) startQuizBtn.addEventListener('click', () => startQuizSession(state.quizModuleFilter));
+      const exitQuizBtn = document.getElementById('exitQuizBtn');
+      if (exitQuizBtn) exitQuizBtn.addEventListener('click', () => { state.quizSession = null; render(); });
+      document.querySelectorAll('[data-quiz-answer]').forEach(btn => btn.addEventListener('click', () => {
+        state.quizSession.answers[state.quizSession.index] = parseInt(btn.getAttribute('data-quiz-answer'), 10);
+        render();
+      }));
+      const nextQuizBtn = document.getElementById('nextQuizBtn');
+      if (nextQuizBtn) nextQuizBtn.addEventListener('click', () => {
+        const qs = state.quizSession;
+        if (qs.index + 1 < qs.questions.length) qs.index++;
+        else {
+          qs.finished = true;
+          if (state.quizModuleFilter === 'all') {
+            let score = 0;
+            qs.questions.forEach((q, i) => { if (qs.answers[i] === q.correct) score++; });
+            if (!state.bestQuizScore || score > state.bestQuizScore.score) {
+              state.bestQuizScore = { score, total: qs.questions.length };
+              saveState();
+            }
+          }
+        }
+        render();
+      });
+      const retakeQuizBtn = document.getElementById('retakeQuizBtn');
+      if (retakeQuizBtn) retakeQuizBtn.addEventListener('click', () => startQuizSession(state.quizModuleFilter));
+      const newQuizMenuBtn = document.getElementById('newQuizMenuBtn');
+      if (newQuizMenuBtn) newQuizMenuBtn.addEventListener('click', () => { state.quizSession = null; render(); });
+
+      document.querySelectorAll('[data-fc-filter]').forEach(btn => btn.addEventListener('click', () => {
+        state.flashcardFilter = btn.getAttribute('data-fc-filter');
+        state.flashcardIndex = 0; state.flashcardFlipped = false; render();
+      }));
+      const fcStage = document.getElementById('flashcardStage');
+      if (fcStage) fcStage.addEventListener('click', () => {
+        state.flashcardFlipped = !state.flashcardFlipped;
+        const inner = fcStage.querySelector('.flip-inner');
+        if (inner) inner.classList.toggle('is-flipped', state.flashcardFlipped);
+      });
+      const prevFc = document.getElementById('prevFcBtn');
+      if (prevFc) prevFc.addEventListener('click', () => {
+        const deck = getFilteredFlashcards();
+        state.flashcardIndex = (state.flashcardIndex - 1 + deck.length) % deck.length;
+        state.flashcardFlipped = false; render();
+      });
+      const nextFc = document.getElementById('nextFcBtn');
+      if (nextFc) nextFc.addEventListener('click', () => {
+        const deck = getFilteredFlashcards();
+        state.flashcardIndex = (state.flashcardIndex + 1) % deck.length;
+        state.flashcardFlipped = false; render();
+      });
+      const masterFc = document.getElementById('toggleMasterFcBtn');
+      if (masterFc) masterFc.addEventListener('click', () => {
+        const card = getFilteredFlashcards()[state.flashcardIndex];
+        if (!card) return;
+        state.masteredFlashcards = state.masteredFlashcards.includes(card.id)
+          ? state.masteredFlashcards.filter(x => x !== card.id)
+          : [...state.masteredFlashcards, card.id];
+        showToast(state.masteredFlashcards.includes(card.id) ? 'Marked as mastered!' : 'Moved back to review');
+        saveState(); render();
+      });
+      const shuffleBtn = document.getElementById('shuffleFcBtn');
+      if (shuffleBtn) shuffleBtn.addEventListener('click', () => {
+        const deck = getFilteredFlashcards();
+        if (deck.length > 1) {
+          state.flashcardIndex = (state.flashcardIndex + 1 + Math.floor(Math.random() * (deck.length - 1))) % deck.length;
+          state.flashcardFlipped = false; render(); showToast('Shuffled to a random card');
+        }
+      });
+
+      const exportBtn = document.getElementById('exportNotesBtn');
+      if (exportBtn) exportBtn.addEventListener('click', () => {
+        const lines = ['Al-Sīrah al-Nabawiyyah — My Study Notes', '========================================', ''];
+        const entries = LESSONS.filter(l => (state.notes[l.id] || '').trim().length > 0);
+        if (entries.length === 0) { showToast('No notes to export yet'); return; }
+        entries.forEach(l => { lines.push(`${l.title} (${l.date})`, state.notes[l.id].trim(), ''); });
+        const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'seerah_study_notes.txt'; a.click();
+        URL.revokeObjectURL(url); showToast('Notes exported!');
+      });
+      const openResetBtn = document.getElementById('openResetModalBtn');
+      if (openResetBtn) openResetBtn.addEventListener('click', () => document.getElementById('confirmModal').classList.remove('hidden'));
+    }
+
+    document.getElementById('brandBtn').addEventListener('click', () => navigate('home'));
+    document.querySelectorAll('.nav-btn, .mobile-nav-btn').forEach(btn => btn.addEventListener('click', () => navigate(btn.getAttribute('data-nav'))));
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => document.getElementById('mobileNav').classList.toggle('hidden'));
+    document.getElementById('cancelResetBtn').addEventListener('click', () => document.getElementById('confirmModal').classList.add('hidden'));
+    document.getElementById('confirmResetBtn').addEventListener('click', () => {
+      state = defaultState(); saveState();
+      document.getElementById('confirmModal').classList.add('hidden');
+      showToast('Course progress reset'); navigate('home');
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (state.activeView !== 'flashcards') return;
+      const deck = getFilteredFlashcards();
+      if (deck.length === 0) return;
+      if (e.code === 'Space' && e.target.tagName !== 'BUTTON') {
+        e.preventDefault();
+        state.flashcardFlipped = !state.flashcardFlipped;
+        const inner = document.querySelector('#flashcardStage .flip-inner');
+        if (inner) inner.classList.toggle('is-flipped', state.flashcardFlipped);
+      } else if (e.code === 'ArrowRight') {
+        state.flashcardIndex = (state.flashcardIndex + 1) % deck.length;
+        state.flashcardFlipped = false; render();
+      } else if (e.code === 'ArrowLeft') {
+        state.flashcardIndex = (state.flashcardIndex - 1 + deck.length) % deck.length;
+        state.flashcardFlipped = false; render();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
